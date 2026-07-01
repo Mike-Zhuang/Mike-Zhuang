@@ -1,61 +1,91 @@
 <div align="center">
 
-# Hi there, I'm Mike (Zhuang Chengbo) 👋
+# Zhuang Chengbo (Mike)
 
-**Future Technology Student @ Tongji University / Guohao College**
+**Future Technology student at Tongji University building simulation systems, digital twins, and applied AI tools.**
 
-[![Tongji](https://img.shields.io/badge/Tongji-University-005596?style=flat-square&logo=c)](https://www.tongji.edu.cn/)
-[![Location](https://img.shields.io/badge/From-Heilongjiang_❄️-blue?style=flat-square)](https://github.com/Mike-Zhuang)
-[![Email](https://img.shields.io/badge/Email-cbzhuang%40tongji.edu.cn-orange?style=flat-square&logo=gmail)](mailto:cbzhuang@tongji.edu.cn)
+[![Homepage](https://img.shields.io/badge/Homepage-mikezhuang.cn-0A66C2?style=flat-square)](https://mikezhuang.cn/)
+[![GitHub](https://img.shields.io/badge/GitHub-Mike--Zhuang-181717?style=flat-square&logo=github)](https://github.com/Mike-Zhuang)
+[![Email](https://img.shields.io/badge/Email-mike%40mikezhuang.cn-EA4335?style=flat-square&logo=gmail&logoColor=white)](mailto:mike@mikezhuang.cn)
 ![Profile Views](https://komarev.com/ghpvc/?username=Mike-Zhuang&label=Profile%20Views&color=0e75b6&style=flat-square)
-
-<br/>
-
-<a href="https://git.io/typing-svg"><img src="https://readme-typing-svg.herokuapp.com?font=Fira+Code&pause=1000&color=2334D6&center=true&vCenter=true&width=480&lines=Architecting+Digital+Twins;NeRF+%26+Generative+AI+Researcher;Simulating+the+Physical+World" alt="Typing SVG" /></a>
 
 </div>
 
 ---
 
-## 👨‍💻 About Me
+## About
 
-I am a freshman at the **Future Technology Programme** of Guohao College, Tongji University. My passion lies at the intersection of **Physical Science**, **Digital Reality**, and **Generative AI**.
+I am a Future Technology student at Tongji University. My work is centered on systems that make physical or operational processes easier to simulate, inspect, and use:
 
-* 🔭 **Leading:** **[Southwest Building 1 Digital Twin](https://github.com/Southwest-Building-1-Digital-Twin)** (Historic Preservation) & **TJCS Car Sim**.
-* 🔬 **Researching:** **Semantic-Driven 3D Reconstruction** (AIGC + NeRF) & **Embodied AI**.
-* ⚡ **Identity:** A developer bridging the gap between "High-Tech Algorithms" and "Industrial Application".
-* 🎹 **Art:** I play the piano (Merry Christmas Mr. Lawrence, Lan Ting Xu, Flower Dance, among others) to find order in chaos.
+- **Simulation systems:** computational fluid dynamics, traffic flow, reaction-diffusion, and interactive visual experiments.
+- **Digital twins:** BIM-to-runtime workflows, historical building preservation, and campus operation scenarios.
+- **Applied AI:** semantic 3D reconstruction, embodied interaction prototypes, and production-minded automation.
+- **LLM research interests:** reasoning, agents, evaluation, and practical AI systems that can be tested outside demos.
+
+Summer 2026 coursework: **UC Berkeley Summer Sessions** in Engineering and Cognitive Science.
 
 ---
 
-<h3>🛠️ Tech Arsenal</h3>
+## Selected Work
+
+| Project | What it is | Stack |
+| :--- | :--- | :--- |
+| [Tongji Southwest Building No.1 Digital Twin](https://github.com/Southwest-Building-1-Digital-Twin) | A digital twin project for historical building preservation, visualization, and campus operation scenarios. | `Unity` `BIM` `Digital Twin` |
+| [LBM Multi-Scenario Fluid Dynamics Simulator](https://github.com/Mike-Zhuang/LBM-Multi-Scenario-Fluid-Simulator) | A D2Q9 lattice Boltzmann simulator for vortex dynamics, obstacle flow, maze flow, NACA airfoil visualization, and GIF/MP4 export. | `Python` `NumPy` `Matplotlib` `CFD` |
+| Multimodal Semantic BIM Generator | A semantic-driven 3D reconstruction workflow that bridges visual/point-cloud reconstruction with engineering-oriented BIM structures. | `3DGS` `Neural SDF` `GNN` `IFC` |
+| [TJCS Car Sim](https://github.com/xingxianggang/TJCS_Car_Sim_1092) | A C++ traffic simulation system for bridge traffic flow, weather/light conditions, vehicle behavior, and statistical visualization. | `C++` `EasyX` `Simulation` |
+
+---
+
+## Registrations / Intellectual Property
+
+| Record | Status | Public details |
+| :--- | :--- | :--- |
+| 基于格子玻尔兹曼方法的多场景流体动态演化仿真系统 V1.0 | Registered software copyright | Certificate No. `软著登字第17840259号`; Registration No. `2026SR0625978`; certificate date `2026-05-27` |
+| 随机车流动态仿真模拟系统 V0.2 | Software copyright application in progress | Materials submitted; supplementary correction pending; development completed `2025-11-18` |
+
+No private identity, address, or contact details are published here.
+
+---
+
+## Other Engineering Work
+
+| Project | Direction |
+| :--- | :--- |
+| [CEACStatusBot_Web](https://github.com/Mike-Zhuang/CEACStatusBot_Web) | Self-hosted visa status monitoring with email alerts and an admin console. |
+| [Mind-Matter Classroom](https://github.com/Mike-Zhuang/Mind-Matter-Classroom) | Embodied AI classroom prototype with interactive learning workflows. |
+| [ChemWave Maze Solver](https://github.com/Mike-Zhuang/ChemWave-Maze-Solver) | Reaction-diffusion maze solving simulation inspired by chemical-wave computation. |
+| [Clock](https://github.com/Mike-Zhuang/Clock) | C++ graphics experiment with custom clock rendering and interaction. |
+
+---
+
+## Tools I Use
 
 <div align="center">
 
-<table align="center">
+<table>
   <tr>
     <td align="center" width="50%">
-      <b>Simulation & Core</b><br/><br/>
-      <a href="https://skillicons.dev"><img src="https://skillicons.dev/icons?i=cpp,cs,unity,qt,linux,git&perline=3" /></a><br/>
-      C++, C#, Unity, Qt, Linux, Git
+      <b>Simulation & Systems</b><br/><br/>
+      <img src="https://skillicons.dev/icons?i=cpp,python,cs,unity,linux,git&perline=3" alt="Simulation and systems tools" /><br/>
+      C++, Python, C#, Unity, Linux, Git
     </td>
     <td align="center" width="50%">
-      <b>AI & Computer Vision</b><br/><br/>
-      <a href="https://skillicons.dev"><img src="https://skillicons.dev/icons?i=python,pytorch,tensorflow,opencv,huggingface,sklearn&perline=3" /></a><br/>
-      Python, PyTorch, TF, CV, HuggingFace
+      <b>AI & Data</b><br/><br/>
+      <img src="https://skillicons.dev/icons?i=pytorch,tensorflow,opencv,huggingface,sklearn,anaconda&perline=3" alt="AI and data tools" /><br/>
+      PyTorch, TensorFlow, OpenCV, Hugging Face, scikit-learn
     </td>
   </tr>
   <tr>
     <td align="center" width="50%">
-      <b>Scientific Computing</b><br/><br/>
-      <a href="https://skillicons.dev"><img src="https://skillicons.dev/icons?i=matlab,latex,anaconda" /></a><br/>
-      <a href="https://skillicons.dev"><img src="https://skillicons.dev/icons?i=md" /></a><br/>
-      MATLAB, LaTeX, Anaconda, Markdown
+      <b>Digital Twin / Visualization</b><br/><br/>
+      <img src="https://skillicons.dev/icons?i=blender,qt,matlab,latex&perline=4" alt="Visualization tools" /><br/>
+      BIM workflows, Blender, Qt, MATLAB, LaTeX
     </td>
     <td align="center" width="50%">
-      <b>Full Stack & Productivity</b><br/><br/>
-      <a href="https://skillicons.dev"><img src="https://skillicons.dev/icons?i=dotnet,django,flask,mysql,redis,photoshop&perline=3" /></a><br/>
-      .NET, Web, SQL, Redis, PS
+      <b>Web / Operations</b><br/><br/>
+      <img src="https://skillicons.dev/icons?i=fastapi,react,typescript,nginx,mysql,redis&perline=3" alt="Web and operations tools" /><br/>
+      FastAPI, React, TypeScript, Nginx, SQL, Redis
     </td>
   </tr>
 </table>
@@ -64,51 +94,23 @@ I am a freshman at the **Future Technology Programme** of Guohao College, Tongji
 
 ---
 
-## 🚀 Key Research & Projects
-
-### 🔒 Confidential R&D & Organization Projects
-> *Projects involving proprietary algorithms or organization leadership.*
-
-| Project | Role & Description | Tech Stack |
-| :--- | :--- | :--- |
-| **[Southwest Building 1 Digital Twin](https://github.com/Southwest-Building-1-Digital-Twin)** | **Project Leader**. A high-fidelity Digital Twin project for Tongji's historic dormitory. Features **BIM-to-Game engine workflow** and heritage preservation data visualization. | `Unity` `Digital Twin` `BIM` |
-| **Generative Semantic 3D Modeler** | **Core Developer**. A **NeRF-based** AIGC solution. Features **Natural Language Driven Stylization**, semantic segmentation (OmniSeg3D), and a custom **Blender Plugin** for industrial design deployment. | `NeRF` `Generative AI` `Blender API` `Python` |
-| **[TJCS Car Sim](https://github.com/xingxianggang/TJCS_Car_Sim_1092)** | **Lead Developer**. Leading the development of a complex bridge traffic simulation modeling weather impact, vehicle decision-making, and chaos theory. | `C++` `Simulation` `Data Analysis` |
-
-### 🌌 Open Source & Simulation
-| Project | Description | Tech Stack |
-| :--- | :--- | :--- |
-| **[Underground Shelter AI System](https://github.com/Mike-Zhuang/Capstone_Project)** | **Cyber-Physical System (CPS)**. A post-apocalyptic shelter management simulator. Integrates **Unity 3D** visualization with **Python AI** backend (Decision Tree & Regression) for real-time emergency response. | `Unity` `Python` `Scikit-learn` `TCP/IP` |
-| **[MarsChemLab](https://github.com/Mike-Zhuang/MarsChemLab)** | **Mars Base Digital Twin**. A high-fidelity Mars base simulation integrating survival logic, chemical reaction kinetics, and **MOSS (AI) personality**. | `Unity` `C#` `ZhipuAI` `LLM` |
-| **[ChemWave Maze Solver](https://github.com/Mike-Zhuang/ChemWave-Maze-Solver)** | **'Science' (1995) Paper Reproduction**. Simulating the Barkley Model of excitable media to solve mazes using chemical waves. Features real-time CV extraction. | `Python` `OpenCV` `Reaction-Diffusion` |
-| **[Mind-Matter Classroom](https://github.com/Mike-Zhuang/Mind-Matter-Classroom)** | **Embodied AI Future Classroom**. A prototype merging MediaPipe gesture control, fluid dynamics, and swarm robotics to make knowledge "tangible". | `Unity` `Python` `MediaPipe` `UDP` |
-| **[Clock (Advanced)](https://github.com/Mike-Zhuang/Clock)** | **High-Performance Graphics**. A multi-function clock featuring a custom **SDF (Signed Distance Field) anti-aliasing** rendering engine written from scratch. | `C++` `EasyX` `Computer Graphics` |
-
----
-
-## 📊 GitHub Stats
+## GitHub Stats
 
 <div align="center">
 
 <table>
   <tr>
     <td align="center">
-      <img src="https://github-readme-stats.vercel.app/api?username=Mike-Zhuang&show_icons=true&theme=radical&count_private=true" height="170" alt="stats" />
+      <img src="https://github-readme-stats.vercel.app/api?username=Mike-Zhuang&show_icons=true&theme=radical&count_private=true" height="170" alt="GitHub stats" />
     </td>
     <td align="center">
-      <img src="https://github-readme-stats.vercel.app/api/top-langs?username=Mike-Zhuang&show_icons=true&locale=en&layout=compact&theme=radical" height="170" alt="languages" />
+      <img src="https://github-readme-stats.vercel.app/api/top-langs?username=Mike-Zhuang&layout=compact&theme=radical" height="170" alt="Top languages" />
     </td>
   </tr>
 </table>
 
 <br/>
 
-<img src="https://streak-stats.demolab.com?user=Mike-Zhuang&theme=radical" alt="streak" />
+<img src="https://streak-stats.demolab.com?user=Mike-Zhuang&theme=radical" alt="GitHub streak" />
 
-</div>
-
----
-
-<div align="center">
-  <img src="https://capsule-render.vercel.app/api?type=waving&color=gradient&height=100&section=footer"/>
 </div>
