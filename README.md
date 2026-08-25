@@ -42,7 +42,7 @@ Summer 2026 coursework: **UC Berkeley Summer Sessions** in Engineering and Cogni
 | Record | Status | Public details |
 | :--- | :--- | :--- |
 | [基于格子玻尔兹曼方法的多场景流体动态演化仿真系统 V1.0](https://github.com/Mike-Zhuang/LBM-Multi-Scenario-Fluid-Simulator) | Registered software copyright | Certificate No. `软著登字第17840259号`; Registration No. `2026SR0625978`; certificate date `2026-05-27` |
-| [随机车流动态仿真模拟系统 V0.2](https://github.com/xingxianggang/TJCS_Car_Sim_1092) | Software copyright application in progress | Materials submitted; supplementary correction pending; development completed `2025-11-18` |
+| [随机车流动态仿真模拟系统 V0.2](https://github.com/xingxianggang/TJCS_Car_Sim_1092) | Registered software copyright | Certificate No. `软著登字第18081738号`; Registration No. `2026SR0867457`; certificate date `2026-08-25` |
 
 No private identity, address, or contact details are published here.
 
