@@ -64,11 +64,13 @@ def _write_svg(filename: str, content: str) -> None:
 
 
 def _generate_squad_parade_gif() -> None:
-    """生成 492×96 px、16 帧的 5 人高清像素天团列队动态 GIF。"""
-    width, height = 492, 96
+    """生成 6 人（自适应）高清像素天团列队动态 GIF。"""
+    count = len(SQUAD_ROSTER)
     sprite_px = 76
-    spacing = 94
-    base_x = 19
+    spacing = 92
+    base_x = 18
+    width = base_x * 2 + (count - 1) * spacing + sprite_px
+    height = 96
     base_y = 8
     total_frames = 16
     frames: List[Image.Image] = []
@@ -87,18 +89,19 @@ def _generate_squad_parade_gif() -> None:
             sx = base_x + idx * spacing
             sy = base_y + bob
 
-            # 柔和椭圆投影
             shadow_w = 22 - max(0, -bob)
             cx = sx + sprite_px // 2
             draw.rounded_rectangle(
                 [cx - shadow_w, 84, cx + shadow_w, 89],
                 radius=3,
-                fill=(130, 148, 185, 90),
+                fill=(130, 148, 185, 85),
             )
             canvas.alpha_composite(cached_sprites[sid], (sx, sy))
 
             if sid == "hachimi" and f % 4 < 2:
                 _draw_sparkle(draw, sx + 68, sy + 6, (131, 171, 235, 255), 3)
+            elif sid == "gptDragon" and f % 6 < 3:
+                _draw_sparkle(draw, sx + 66, sy + 4, (167, 139, 250, 255), 2)
             elif sid == "deepseek" and f % 6 < 3:
                 draw.ellipse([sx + 60, sy + 2, sx + 67, sy + 9], outline=(91, 160, 242, 240), width=2)
 
@@ -106,7 +109,7 @@ def _generate_squad_parade_gif() -> None:
 
     out = ASSETS_DIR / "squad-parade.gif"
     _save_transparent_gif(frames, out, duration_ms=130)
-    print(f"Generated {out.name} ({out.stat().st_size / 1024:.1f} KB)")
+    print(f"Generated {out.name} ({width}x{height}, {out.stat().st_size / 1024:.1f} KB)")
 
 
 def _generate_typing_svgs() -> None:
@@ -253,12 +256,13 @@ def _generate_profile_cards() -> None:
     <line x1="236" y1="54" x2="792" y2="54" stroke="{rule_col}" stroke-width="1"/>
     {"".join(rows_svg)}
     <g transform="translate(236 190)">
-      <rect x="0" y="0" width="20" height="8" rx="4" fill="#D97757"/>
-      <rect x="26" y="0" width="20" height="8" rx="4" fill="#475569"/>
-      <rect x="52" y="0" width="20" height="8" rx="4" fill="#83ABEB"/>
-      <rect x="78" y="0" width="20" height="8" rx="4" fill="#3B66F5"/>
-      <rect x="104" y="0" width="20" height="8" rx="4" fill="#DC5B3E"/>
-      <text x="136" y="7.5" font-size="9.5" fill="{key_col}">palette: ai-pixel-squad</text>
+      <rect x="0" y="0" width="18" height="8" rx="4" fill="#D97757"/>
+      <rect x="24" y="0" width="18" height="8" rx="4" fill="#475569"/>
+      <rect x="48" y="0" width="18" height="8" rx="4" fill="#7C6AC4"/>
+      <rect x="72" y="0" width="18" height="8" rx="4" fill="#6E8EE6"/>
+      <rect x="96" y="0" width="18" height="8" rx="4" fill="#3B66F5"/>
+      <rect x="120" y="0" width="18" height="8" rx="4" fill="#C89B3C"/>
+      <text x="150" y="7.5" font-size="9.5" fill="{key_col}">palette: ai-pixel-squad</text>
     </g>
   </g>
 </svg>'''
@@ -355,12 +359,12 @@ def _generate_project_cards() -> None:
 def _generate_live_pet_static_assets() -> None:
     """生成 Plan B 静态降级预览卡片与 4 枚按钮（亮暗双模式）。"""
     preview_state: Dict[str, object] = {
-        "xp": 311,
+        "xp": 315,
         "tokens_fed": 143,
         "head_pats": 103,
         "fish_tossed": 64,
-        "active_buddy_idx": 2,
-        "last_action": "Patted Hachimi's head",
+        "active_buddy_idx": 3,
+        "last_action": "Switched duty to Hachimi",
     }
     for theme in ("light", "dark"):
         _write_svg(
@@ -479,12 +483,10 @@ def main() -> None:
     _generate_squad_parade_gif()
     _generate_typing_svgs()
     _generate_pill_buttons()
-    _generate_expand_buttons()
     _generate_profile_cards()
     _generate_project_cards()
     _generate_live_pet_static_assets()
-    _generate_lab_corner_svgs()
-    print(f"All v2 assets generated successfully in {ASSETS_DIR}")
+    print(f"All v3 assets generated successfully in {ASSETS_DIR}")
 
 
 if __name__ == "__main__":

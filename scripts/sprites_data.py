@@ -36,6 +36,13 @@ SQUAD_ROSTER: List[Dict[str, str]] = [
         "quote": "Rolling beside your terminal with a clean knot.",
     },
     {
+        "id": "gptDragon",
+        "name": "GPT Dragon",
+        "subtitle": "White Dragon",
+        "accent": "#7C6AC4",
+        "quote": "Hoarding bright tokens and sharp abstractions.",
+    },
+    {
         "id": "hachimi",
         "name": "Hachimi",
         "subtitle": "Winter Cat",
@@ -51,10 +58,10 @@ SQUAD_ROSTER: List[Dict[str, str]] = [
     },
     {
         "id": "grok",
-        "name": "Grok Rudi",
-        "subtitle": "Red Panda",
-        "accent": "#DC5B3E",
-        "quote": "Hoodie up! Searching the web at warp speed.",
+        "name": "Grok-chan",
+        "subtitle": "Gothic Imp",
+        "accent": "#C89B3C",
+        "quote": "X-axe ready! Searching the timeline at light speed.",
     },
 ]
 

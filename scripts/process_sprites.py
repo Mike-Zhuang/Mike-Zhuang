@@ -1,9 +1,9 @@
-"""绿幕像素精灵批处理脚本：边缘 Flood-Fill 抠图 + 去溢色 + 紧裁居中 + 导出双尺寸 PNG。
+"""绿幕像素精灵批处理脚本（v3 真 32-bit RGBA 透明修复版）。
 
-输出：
-- assets/sprites/{id}.png      (96×96 RGBA，供 squad-parade.gif 使用)
-- assets/sprites/{id}-sm.png   (64×64 量化 8-bit 透明 PNG，供 SVG Base64 内联)
-- scratch/sprites-v2-check.png (2×3 白底/棋盘格对比校验图)
+修复说明：
+v2 中 save_quantized_png() 错误地将 80 色 P 模式图像透明索引设为 255 但未传入
+save(transparency=255)，导致所有 -sm.png 四角变为不透明纯黑 (0, 0, 0, 255)。
+本版本直接以标准 32-bit RGBA PNG 保存，并强制断言四角 alpha 必须为 0。
 """
 
 from __future__ import annotations
@@ -12,14 +12,14 @@ import argparse
 import json
 from collections import deque
 from pathlib import Path
-from typing import Dict, List, Tuple
+from typing import Dict, Tuple
 
 from PIL import Image, ImageDraw
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 SPRITES_DIR = ROOT_DIR / "assets" / "sprites"
 SCRATCH_CHECK_PATH = Path(
-    "/Users/mike/.gemini/antigravity/brain/e3ebb3f0-9d22-4a64-843d-645240664535/scratch/sprites-v2-check.png"
+    "/Users/mike/.gemini/antigravity/brain/e3ebb3f0-9d22-4a64-843d-645240664535/scratch/sprites-v3-check.png"
 )
 
 ORDERED_IDS = ["clawd", "tuanzi", "gptDragon", "hachimi", "deepseek", "grok"]
@@ -29,22 +29,20 @@ LABELS = {
     "gptDragon": "GPT Dragon",
     "hachimi": "Winter Hachimi",
     "deepseek": "DeepSeek (Fat Fish)",
-    "grok": "Grok Rudi",
+    "grok": "Grok-chan",
 }
 
 
 def _is_green_screen(r: int, g: int, b: int) -> bool:
-    """判定像素是否属于霓虹亮绿背景（宽松阈值兼容轻微 JPEG/压缩色偏）。"""
     return g >= 145 and g - max(r, b) >= 55
 
 
 def _is_soft_green_fringe(r: int, g: int, b: int) -> bool:
-    """判定紧邻背景的半绿抗锯齿边缘像素。"""
     return g >= 115 and g - max(r, b) >= 32
 
 
 def remove_green_screen(img: Image.Image) -> Image.Image:
-    """基于四边连通域的 BFS Flood-Fill 抠除绿幕，避免误伤角色内部绿色细节。"""
+    """基于四边连通域 BFS Flood-Fill 抠除绿幕，避免误伤角色内部细节。"""
     rgba = img.convert("RGBA")
     w, h = rgba.size
     pixels = rgba.load()
@@ -52,7 +50,6 @@ def remove_green_screen(img: Image.Image) -> Image.Image:
     visited = bytearray(w * h)
     queue: deque[Tuple[int, int]] = deque()
 
-    # 从画布四边入队所有绿色背景种子点
     for x in range(w):
         for y in (0, h - 1):
             idx = y * w + x
@@ -80,7 +77,6 @@ def remove_green_screen(img: Image.Image) -> Image.Image:
                         visited[nidx] = 1
                         queue.append((nx, ny))
 
-    # 清除紧贴透明区的轻微绿边并执行温和去溢色（despill）
     for y in range(h):
         for x in range(w):
             r, g, b, a = pixels[x, y]
@@ -94,15 +90,13 @@ def remove_green_screen(img: Image.Image) -> Image.Image:
             if near_transparent and _is_soft_green_fringe(r, g, b):
                 pixels[x, y] = (0, 0, 0, 0)
             elif g > max(r, b) + 18:
-                # 压制残留绿色反光
-                new_g = max(r, b) + 10
-                pixels[x, y] = (r, new_g, b, a)
+                pixels[x, y] = (r, max(r, b) + 10, b, a)
 
     return rgba
 
 
-def fit_centered_square(img: Image.Image, target_size: int, margin_ratio: float = 0.06) -> Image.Image:
-    """按非透明内容紧密裁切，等比居中放入 target_size×target_size 透明画布。"""
+def fit_centered_square(img: Image.Image, target_size: int, margin_ratio: float = 0.04) -> Image.Image:
+    """按非透明内容紧密裁切，等比居中贴底放入 target_size×target_size 透明 RGBA 画布。"""
     alpha = img.getchannel("A")
     bbox = alpha.getbbox()
     if not bbox:
@@ -121,51 +115,45 @@ def fit_centered_square(img: Image.Image, target_size: int, margin_ratio: float 
     return canvas
 
 
-def save_quantized_png(img: Image.Image, out_path: Path, colors: int = 96) -> None:
-    """保存为带完整透明通道的轻量 8-bit 调色板 PNG（大幅缩减 Base64 SVG 体积）。"""
-    rgba = img.convert("RGBA")
-    alpha = rgba.getchannel("A")
-    # 量化 RGB 并用透明索引 0 保留纯净透明背景
-    rgb = rgba.convert("RGB")
-    quantized = rgb.quantize(colors=min(255, colors), method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE)
-    palette = quantized.getpalette() or []
-    # 将所有原透明像素强制映射到索引 255
-    mask = Image.eval(alpha, lambda a: 255 if a < 96 else 0)
-    quantized.paste(255, mask)
-    quantized.info["transparency"] = 255
-    quantized.save(out_path, format="PNG", optimize=True)
+def _assert_transparent_corners(path: Path) -> None:
+    """硬性断言 PNG 四角 alpha 为 0，彻底杜绝黑框回潮。"""
+    check = Image.open(path).convert("RGBA")
+    w, h = check.size
+    for cx, cy in ((0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1)):
+        px = check.getpixel((cx, cy))
+        assert px[3] == 0, f"{path.name} corner {(cx, cy)} is NOT transparent: {px}"
 
 
-def build_check_sheet(processed_map: Dict[str, Image.Image]) -> None:
-    """生成 2×3 校验拼图（含浅棋盘格 + 深蓝底色小预览），便于检查绿边与暗色表现。"""
+def build_check_sheet(sm_paths: Dict[str, Path]) -> None:
+    """直接用实际内联的 -sm.png 在白底和深底上生成校验拼图。"""
     cell_w, cell_h = 260, 270
-    cols, rows = 3, 2
+    cols = 3
+    rows = (len(sm_paths) + cols - 1) // cols
     sheet = Image.new("RGBA", (cols * cell_w + 40, rows * cell_h + 64), (242, 246, 253, 255))
     draw = ImageDraw.Draw(sheet)
-    draw.text((24, 18), "AI Squad v2 Sprites Check (96x96 zoomed x2 on Light + mini Dark preview)", fill=(30, 41, 59, 255))
+    draw.text((24, 18), "AI Squad v3 Check (ACTUAL -sm.png RGBA alpha verified)", fill=(30, 41, 59, 255))
 
-    for i, sid in enumerate(ORDERED_IDS):
-        if sid not in processed_map:
+    i = 0
+    for sid in ORDERED_IDS:
+        if sid not in sm_paths:
             continue
         col = i % cols
         row = i // cols
+        i += 1
         x0 = 20 + col * cell_w
         y0 = 48 + row * cell_h
         draw.rounded_rectangle([x0, y0, x0 + cell_w - 16, y0 + cell_h - 16], radius=12, fill=(255, 255, 255, 255), outline=(203, 213, 225, 255), width=2)
-
-        # 浅棋盘格背景检查透明边缘
         for gy in range(0, 192, 16):
             for gx in range(0, 192, 16):
                 if ((gx // 16) + (gy // 16)) % 2 == 0:
-                    draw.rectangle([x0 + 14 + gx, y0 + 12 + gy, x0 + 30 + gx, y0 + 28 + gy], fill=(238, 242, 248, 255))
+                    draw.rectangle([x0 + 14 + gx, y0 + 12 + gy, x0 + 30 + gx, y0 + 28 + gy], fill=(232, 238, 246, 255))
 
-        sp = processed_map[sid].resize((192, 192), Image.Resampling.NEAREST)
+        sp = Image.open(sm_paths[sid]).convert("RGBA").resize((192, 192), Image.Resampling.NEAREST)
         sheet.alpha_composite(sp, (x0 + 14, y0 + 12))
 
-        # 右下角深色模式小预览
-        draw.rounded_rectangle([x0 + 178, y0 + 168, x0 + 236, y0 + 226], radius=8, fill=(17, 22, 38, 255))
-        mini = processed_map[sid].resize((52, 52), Image.Resampling.LANCZOS)
-        sheet.alpha_composite(mini, (x0 + 181, y0 + 171))
+        draw.rounded_rectangle([x0 + 176, y0 + 166, x0 + 236, y0 + 226], radius=8, fill=(17, 22, 38, 255))
+        mini = Image.open(sm_paths[sid]).convert("RGBA").resize((52, 52), Image.Resampling.LANCZOS)
+        sheet.alpha_composite(mini, (x0 + 180, y0 + 170))
 
         draw.text((x0 + 14, y0 + 216), LABELS[sid], fill=(30, 41, 59, 255))
 
@@ -175,18 +163,18 @@ def build_check_sheet(processed_map: Dict[str, Image.Image]) -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Process green-screen pixel sprites.")
+    parser = argparse.ArgumentParser(description="Process green-screen pixel sprites (true RGBA).")
     parser.add_argument("--manifest", required=True, help="Path to JSON mapping sprite_id -> source_image_path")
     args = parser.parse_args()
 
     mapping: Dict[str, str] = json.loads(Path(args.manifest).read_text(encoding="utf-8"))
     SPRITES_DIR.mkdir(parents=True, exist_ok=True)
 
-    processed_map: Dict[str, Image.Image] = {}
+    sm_paths: Dict[str, Path] = {}
     for sid in ORDERED_IDS:
         src = mapping.get(sid)
         if not src:
-            print(f"WARN: missing source for {sid}")
+            print(f"SKIP: no source for {sid}")
             continue
         raw = Image.open(src)
         cut = remove_green_screen(raw)
@@ -195,16 +183,19 @@ def main() -> None:
 
         hd_path = SPRITES_DIR / f"{sid}.png"
         sm_path = SPRITES_DIR / f"{sid}-sm.png"
+        # 直接保存标准 32-bit RGBA PNG，绝不破坏 alpha 通道
         hd.save(hd_path, format="PNG", optimize=True)
-        save_quantized_png(sm, sm_path, colors=80)
+        sm.save(sm_path, format="PNG", optimize=True)
+        _assert_transparent_corners(hd_path)
+        _assert_transparent_corners(sm_path)
 
-        processed_map[sid] = hd
+        sm_paths[sid] = sm_path
         print(
-            f"Processed {sid}: hd={hd_path.stat().st_size / 1024:.1f} KB, "
-            f"sm={sm_path.stat().st_size / 1024:.1f} KB"
+            f"OK {sid}: hd={hd_path.stat().st_size / 1024:.1f} KB, "
+            f"sm={sm_path.stat().st_size / 1024:.1f} KB (RGBA verified)"
         )
 
-    build_check_sheet(processed_map)
+    build_check_sheet(sm_paths)
 
 
 if __name__ == "__main__":

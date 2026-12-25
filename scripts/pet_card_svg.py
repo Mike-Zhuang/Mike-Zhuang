@@ -158,22 +158,24 @@ def render_live_pet_card_svg(
     action_text = escape(_truncate_text(last_action, 44))
     buddy_accent = active_buddy["accent"]
 
-    # 右侧 5 位像素小伙伴舒展排列，当前值班主角底板高亮并轻盈弹跳
+    # 右侧天团槽位按人数自适应宽度（5 人更宽松，6 人整齐紧凑）
     roster_parts = []
-    start_x = 294
-    slot_w = 100
+    count = len(SQUAD_ROSTER)
+    slot_w = 84 if count >= 6 else 100
+    card_w = 78 if count >= 6 else 88
+    start_x = 292 if count >= 6 else 294
     for idx, member in enumerate(SQUAD_ROSTER):
         sx = start_x + idx * slot_w
         is_active = idx == active_idx
         if is_active:
             roster_parts.append(
-                f'<rect x="{sx}" y="70" width="88" height="84" rx="12" '
+                f'<rect x="{sx}" y="70" width="{card_w}" height="84" rx="12" '
                 f'fill="{palette["activeBg"]}" stroke="{member["accent"]}" stroke-width="1.8"/>'
             )
             roster_parts.append(
                 render_animated_sprite_svg(
                     member["id"],
-                    x=sx + 15,
+                    x=sx + (card_w - 58) / 2,
                     y=74,
                     size=58,
                     duration_sec=1.35,
@@ -184,23 +186,23 @@ def render_live_pet_card_svg(
             name_weight = "700"
         else:
             roster_parts.append(
-                f'<rect x="{sx + 2}" y="76" width="84" height="76" rx="10" '
+                f'<rect x="{sx + 2}" y="76" width="{card_w - 4}" height="76" rx="10" '
                 f'fill="{palette["panel"]}" stroke="{palette["panelBorder"]}" stroke-width="1"/>'
             )
             roster_parts.append(
                 render_sprite_svg_image(
                     member["id"],
-                    x=sx + 18,
+                    x=sx + (card_w - 52) / 2,
                     y=79,
                     size=52,
-                    opacity=0.96,
+                    opacity=0.98,
                 )
             )
             name_fill = palette["sub"]
             name_weight = "500"
 
         roster_parts.append(
-            f'<text x="{sx + 44}" y="146" text-anchor="middle" font-size="10.5" '
+            f'<text x="{sx + card_w / 2:.1f}" y="146" text-anchor="middle" font-size="10" '
             f'font-weight="{name_weight}" fill="{name_fill}">{escape(member["name"])}</text>'
         )
 
