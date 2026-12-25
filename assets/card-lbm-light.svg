@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="266" height="68" viewBox="0 0 266 68" role="img" aria-label="LBM Fluid Simulator">
+  <rect x="0.75" y="0.75" width="264.5" height="66.5" rx="12" fill="#FFFFFF" stroke="#D8E1F0" stroke-width="1.3"/>
+  <rect x="12" y="13" width="42" height="42" rx="9" fill="#F1F5FC"/>
+  <g transform="translate(17 18) scale(2)" shape-rendering="crispEdges">
+    <path d="M2 5h4v1H2zM7 4h5v1H7zM1 8h5v1H1zM10 8h5v1h-5zM2 11h4v1H2zM7 12h5v1H7z" fill="#60A5FA"/><path d="M6 6h4v4H6z" fill="#2563EB"/><path d="M7 7h2v2H7z" fill="#BFDBFE"/>
+  </g>
+  <rect x="12" y="59" width="42" height="2.5" rx="1.25" fill="#3B82F6" opacity="0.6"/>
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+    <text x="66" y="29" font-size="13" font-weight="650" fill="#1E293B">LBM Fluid Simulator</text>
+    <text x="66" y="47" font-size="11" fill="#5B6B85">D2Q9 CFD · Vortex &amp; Airfoil</text>
+  </g>
+</svg>
