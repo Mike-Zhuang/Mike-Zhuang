@@ -15,10 +15,11 @@ import sqlite3
 import sys
 import threading
 import time
+import urllib.request
 from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Dict, Iterator, List
+from typing import Dict, Iterator, List, Tuple
 
 from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.responses import JSONResponse, RedirectResponse, Response
@@ -36,10 +37,21 @@ REDIRECT_URL = os.getenv("PET_REDIRECT_URL", "https://github.com/Mike-Zhuang")
 RATE_LIMIT_WINDOW_SEC = 10.0
 RATE_LIMIT_MAX_ACTIONS = 20
 
+SNAKE_SOURCES = {
+    "light": "https://raw.githubusercontent.com/Mike-Zhuang/Mike-Zhuang/output/github-snake.svg",
+    "dark": "https://raw.githubusercontent.com/Mike-Zhuang/Mike-Zhuang/output/github-snake-dark.svg",
+}
+SNAKE_CACHE_TTL_SEC = 600.0
+_snake_lock = threading.Lock()
+_snake_cache: Dict[str, Tuple[float, str]] = {}
+
 NO_STORE_HEADERS = {
     "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
     "Pragma": "no-cache",
     "Expires": "0",
+}
+SNAKE_CACHE_HEADERS = {
+    "Cache-Control": "public, max-age=600",
 }
 
 _db_lock = threading.Lock()
@@ -170,6 +182,35 @@ _init_db()
 @app.get("/health")
 async def health() -> Dict[str, str]:
     return {"status": "ok"}
+
+
+@app.get("/snake/{theme}.svg")
+async def get_snake_svg(theme: str) -> Response:
+    """美西服务器缓存代理 Contribution Snake SVG，减少访客对 raw.githubusercontent.com 的直接依赖。"""
+    source_url = SNAKE_SOURCES.get(theme)
+    if not source_url:
+        raise HTTPException(status_code=404, detail="Unknown snake theme")
+
+    now = time.monotonic()
+    with _snake_lock:
+        cached = _snake_cache.get(theme)
+        if cached and (now - cached[0]) < SNAKE_CACHE_TTL_SEC:
+            return Response(content=cached[1], media_type="image/svg+xml; charset=utf-8", headers=SNAKE_CACHE_HEADERS)
+
+    try:
+        req = urllib.request.Request(source_url, headers={"User-Agent": "mike-github-pet-snake-proxy/1.0"})
+        with urllib.request.urlopen(req, timeout=8) as resp:
+            svg_text = resp.read().decode("utf-8")
+        with _snake_lock:
+            _snake_cache[theme] = (now, svg_text)
+        return Response(content=svg_text, media_type="image/svg+xml; charset=utf-8", headers=SNAKE_CACHE_HEADERS)
+    except Exception:
+        # 上游短暂波动时优先返回旧缓存，避免主页出现裂图
+        with _snake_lock:
+            stale = _snake_cache.get(theme)
+        if stale:
+            return Response(content=stale[1], media_type="image/svg+xml; charset=utf-8", headers=SNAKE_CACHE_HEADERS)
+        raise HTTPException(status_code=502, detail="Failed to fetch snake SVG")
 
 
 @app.get("/pet/state")
