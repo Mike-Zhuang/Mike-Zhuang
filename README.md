@@ -126,14 +126,12 @@
 
 <br />
 
-<!-- Contribution Snake: after the first run of .github/workflows/snake.yml creates the `output` branch, uncomment the block below.
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Mike-Zhuang/Mike-Zhuang/output/github-snake-dark.svg" />
     <img src="https://raw.githubusercontent.com/Mike-Zhuang/Mike-Zhuang/output/github-snake.svg" width="840" alt="GitHub contribution snake" />
   </picture>
 </p>
--->
 
 <p align="center">
   <picture>
