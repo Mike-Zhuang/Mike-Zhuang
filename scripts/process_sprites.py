@@ -1,9 +1,10 @@
-"""绿幕像素精灵批处理脚本（v3 真 32-bit RGBA 透明修复版）。
+"""v4 真 32-bit RGBA 像素精灵批处理脚本（支持双人组合合成）。
 
-修复说明：
-v2 中 save_quantized_png() 错误地将 80 色 P 模式图像透明索引设为 255 但未传入
-save(transparency=255)，导致所有 -sm.png 四角变为不透明纯黑 (0, 0, 0, 255)。
-本版本直接以标准 32-bit RGBA PNG 保存，并强制断言四角 alpha 必须为 0。
+输出：
+- 单人高清：assets/sprites/{claudeGirl,clawd,gptDragon,tuanzi,hachimi,deepseek,grok}.png
+- 5 席组合高清（GIF 用）：assets/sprites/{claude,gpt,hachimi,deepseek,grok}.png
+- 5 席轻量真透明 RGBA（SVG 内联用）：assets/sprites/{claude,gpt,hachimi,deepseek,grok}-sm.png
+- 肉眼校验图：scratch/sprites-v4-check.png
 """
 
 from __future__ import annotations
@@ -19,16 +20,16 @@ from PIL import Image, ImageDraw
 ROOT_DIR = Path(__file__).resolve().parent.parent
 SPRITES_DIR = ROOT_DIR / "assets" / "sprites"
 SCRATCH_CHECK_PATH = Path(
-    "/Users/mike/.gemini/antigravity/brain/e3ebb3f0-9d22-4a64-843d-645240664535/scratch/sprites-v3-check.png"
+    "/Users/mike/.gemini/antigravity/brain/e3ebb3f0-9d22-4a64-843d-645240664535/scratch/sprites-v4-check.png"
 )
 
-ORDERED_IDS = ["clawd", "tuanzi", "gptDragon", "hachimi", "deepseek", "grok"]
-LABELS = {
-    "clawd": "Clawd (Claude Code)",
-    "tuanzi": "Xiao Ke (Tuanzi)",
-    "gptDragon": "GPT Dragon",
+SOLO_IDS = ["claudeGirl", "clawd", "gptDragon", "tuanzi", "hachimi", "deepseek", "grok"]
+SEAT_IDS = ["claude", "gpt", "hachimi", "deepseek", "grok"]
+SEAT_LABELS = {
+    "claude": "Claude & Clawd",
+    "gpt": "GPT & Xiao Ke",
     "hachimi": "Winter Hachimi",
-    "deepseek": "DeepSeek (Fat Fish)",
+    "deepseek": "DeepSeek (Whale Maid)",
     "grok": "Grok-chan",
 }
 
@@ -42,7 +43,6 @@ def _is_soft_green_fringe(r: int, g: int, b: int) -> bool:
 
 
 def remove_green_screen(img: Image.Image) -> Image.Image:
-    """基于四边连通域 BFS Flood-Fill 抠除绿幕，避免误伤角色内部细节。"""
     rgba = img.convert("RGBA")
     w, h = rgba.size
     pixels = rgba.load()
@@ -95,51 +95,60 @@ def remove_green_screen(img: Image.Image) -> Image.Image:
     return rgba
 
 
-def fit_centered_square(img: Image.Image, target_size: int, margin_ratio: float = 0.04) -> Image.Image:
-    """按非透明内容紧密裁切，等比居中贴底放入 target_size×target_size 透明 RGBA 画布。"""
+def fit_centered_canvas(
+    img: Image.Image, target_w: int, target_h: int, margin_px: int = 3
+) -> Image.Image:
     alpha = img.getchannel("A")
     bbox = alpha.getbbox()
     if not bbox:
-        return Image.new("RGBA", (target_size, target_size), (0, 0, 0, 0))
+        return Image.new("RGBA", (target_w, target_h), (0, 0, 0, 0))
     cropped = img.crop(bbox)
     cw, ch = cropped.size
-    inner = max(1, int(round(target_size * (1.0 - margin_ratio * 2))))
-    scale = min(inner / cw, inner / ch)
+    inner_w = max(1, target_w - margin_px * 2)
+    inner_h = max(1, target_h - margin_px * 2)
+    scale = min(inner_w / cw, inner_h / ch)
     nw = max(1, int(round(cw * scale)))
     nh = max(1, int(round(ch * scale)))
     resized = cropped.resize((nw, nh), Image.Resampling.LANCZOS)
-    canvas = Image.new("RGBA", (target_size, target_size), (0, 0, 0, 0))
-    ox = (target_size - nw) // 2
-    oy = target_size - nh - max(1, int(round(target_size * margin_ratio)))
+    canvas = Image.new("RGBA", (target_w, target_h), (0, 0, 0, 0))
+    ox = (target_w - nw) // 2
+    oy = target_h - nh - margin_px
     canvas.alpha_composite(resized, (ox, oy))
     return canvas
 
 
-def _assert_transparent_corners(path: Path) -> None:
-    """硬性断言 PNG 四角 alpha 为 0，彻底杜绝黑框回潮。"""
-    check = Image.open(path).convert("RGBA")
-    w, h = check.size
+def compose_duo(main_img: Image.Image, pet_img: Image.Image, pet_scale_h: int = 44) -> Image.Image:
+    """将主角色与迷你萌宠自然合成为 120×96 真透明双人席位（贴底对齐，不重叠遮脸）。"""
+    canvas = Image.new("RGBA", (120, 96), (0, 0, 0, 0))
+    main_fit = fit_centered_canvas(main_img, 84, 94, margin_px=2)
+    pet_fit = fit_centered_canvas(pet_img, 48, pet_scale_h, margin_px=1)
+    canvas.alpha_composite(main_fit, (4, 2))
+    canvas.alpha_composite(pet_fit, (68, 94 - pet_scale_h))
+    return canvas
+
+
+def assert_transparent_corners(path: Path) -> None:
+    im = Image.open(path).convert("RGBA")
+    w, h = im.size
     for cx, cy in ((0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1)):
-        px = check.getpixel((cx, cy))
-        assert px[3] == 0, f"{path.name} corner {(cx, cy)} is NOT transparent: {px}"
+        px = im.getpixel((cx, cy))
+        assert px[3] == 0, f"{path.name} corner {(cx, cy)} NOT transparent: {px}"
 
 
-def build_check_sheet(sm_paths: Dict[str, Path]) -> None:
-    """直接用实际内联的 -sm.png 在白底和深底上生成校验拼图。"""
+def build_check_sheet() -> None:
     cell_w, cell_h = 260, 270
     cols = 3
-    rows = (len(sm_paths) + cols - 1) // cols
+    rows = 2
     sheet = Image.new("RGBA", (cols * cell_w + 40, rows * cell_h + 64), (242, 246, 253, 255))
     draw = ImageDraw.Draw(sheet)
-    draw.text((24, 18), "AI Squad v3 Check (ACTUAL -sm.png RGBA alpha verified)", fill=(30, 41, 59, 255))
+    draw.text((24, 18), "AI Squad v4 Check (ACTUAL -sm.png 5 seats, RGBA verified)", fill=(30, 41, 59, 255))
 
-    i = 0
-    for sid in ORDERED_IDS:
-        if sid not in sm_paths:
+    for i, sid in enumerate(SEAT_IDS):
+        sm_path = SPRITES_DIR / f"{sid}-sm.png"
+        if not sm_path.exists():
             continue
         col = i % cols
         row = i // cols
-        i += 1
         x0 = 20 + col * cell_w
         y0 = 48 + row * cell_h
         draw.rounded_rectangle([x0, y0, x0 + cell_w - 16, y0 + cell_h - 16], radius=12, fill=(255, 255, 255, 255), outline=(203, 213, 225, 255), width=2)
@@ -148,14 +157,19 @@ def build_check_sheet(sm_paths: Dict[str, Path]) -> None:
                 if ((gx // 16) + (gy // 16)) % 2 == 0:
                     draw.rectangle([x0 + 14 + gx, y0 + 12 + gy, x0 + 30 + gx, y0 + 28 + gy], fill=(232, 238, 246, 255))
 
-        sp = Image.open(sm_paths[sid]).convert("RGBA").resize((192, 192), Image.Resampling.NEAREST)
-        sheet.alpha_composite(sp, (x0 + 14, y0 + 12))
+        sp = Image.open(sm_path).convert("RGBA")
+        # 等比放大至宽<=192 高<=192
+        scale = min(192 / sp.width, 192 / sp.height)
+        nw, nh = int(sp.width * scale), int(sp.height * scale)
+        sp_big = sp.resize((nw, nh), Image.Resampling.NEAREST)
+        sheet.alpha_composite(sp_big, (x0 + 14 + (192 - nw) // 2, y0 + 12 + (192 - nh) // 2))
 
-        draw.rounded_rectangle([x0 + 176, y0 + 166, x0 + 236, y0 + 226], radius=8, fill=(17, 22, 38, 255))
-        mini = Image.open(sm_paths[sid]).convert("RGBA").resize((52, 52), Image.Resampling.LANCZOS)
-        sheet.alpha_composite(mini, (x0 + 180, y0 + 170))
+        draw.rounded_rectangle([x0 + 170, y0 + 166, x0 + 236, y0 + 226], radius=8, fill=(17, 22, 38, 255))
+        d_scale = min(58 / sp.width, 54 / sp.height)
+        dw, dh = int(sp.width * d_scale), int(sp.height * d_scale)
+        sheet.alpha_composite(sp.resize((dw, dh), Image.Resampling.LANCZOS), (x0 + 170 + (66 - dw) // 2, y0 + 166 + (60 - dh) // 2))
 
-        draw.text((x0 + 14, y0 + 216), LABELS[sid], fill=(30, 41, 59, 255))
+        draw.text((x0 + 14, y0 + 216), SEAT_LABELS[sid], fill=(30, 41, 59, 255))
 
     SCRATCH_CHECK_PATH.parent.mkdir(parents=True, exist_ok=True)
     sheet.save(SCRATCH_CHECK_PATH)
@@ -163,39 +177,54 @@ def build_check_sheet(sm_paths: Dict[str, Path]) -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Process green-screen pixel sprites (true RGBA).")
-    parser.add_argument("--manifest", required=True, help="Path to JSON mapping sprite_id -> source_image_path")
+    parser = argparse.ArgumentParser(description="Process v4 green-screen sprites and compose duos.")
+    parser.add_argument("--manifest", required=True)
     args = parser.parse_args()
 
     mapping: Dict[str, str] = json.loads(Path(args.manifest).read_text(encoding="utf-8"))
     SPRITES_DIR.mkdir(parents=True, exist_ok=True)
 
-    sm_paths: Dict[str, Path] = {}
-    for sid in ORDERED_IDS:
+    # 1. 处理新增或指定更新的单人精灵
+    for sid in SOLO_IDS:
         src = mapping.get(sid)
         if not src:
-            print(f"SKIP: no source for {sid}")
             continue
         raw = Image.open(src)
         cut = remove_green_screen(raw)
-        hd = fit_centered_square(cut, 96, margin_ratio=0.04)
-        sm = fit_centered_square(cut, 64, margin_ratio=0.04)
-
+        hd = fit_centered_canvas(cut, 96, 96, margin_px=3)
         hd_path = SPRITES_DIR / f"{sid}.png"
-        sm_path = SPRITES_DIR / f"{sid}-sm.png"
-        # 直接保存标准 32-bit RGBA PNG，绝不破坏 alpha 通道
         hd.save(hd_path, format="PNG", optimize=True)
-        sm.save(sm_path, format="PNG", optimize=True)
-        _assert_transparent_corners(hd_path)
-        _assert_transparent_corners(sm_path)
+        assert_transparent_corners(hd_path)
+        if sid in ("hachimi", "deepseek", "grok"):
+            sm = fit_centered_canvas(cut, 64, 64, margin_px=2)
+            sm_path = SPRITES_DIR / f"{sid}-sm.png"
+            sm.save(sm_path, format="PNG", optimize=True)
+            assert_transparent_corners(sm_path)
+        print(f"Processed solo {sid}: {hd_path.stat().st_size / 1024:.1f} KB")
 
-        sm_paths[sid] = sm_path
+    # 2. 合成双人席位：Claude & Clawd、GPT & Xiao Ke
+    duo_specs = [
+        ("claude", "claudeGirl", "clawd", 42),
+        ("gpt", "gptDragon", "tuanzi", 46),
+    ]
+    for seat_id, main_id, pet_id, pet_h in duo_specs:
+        main_im = Image.open(SPRITES_DIR / f"{main_id}.png").convert("RGBA")
+        pet_im = Image.open(SPRITES_DIR / f"{pet_id}.png").convert("RGBA")
+        duo_hd = compose_duo(main_im, pet_im, pet_scale_h=pet_h)
+        duo_hd_path = SPRITES_DIR / f"{seat_id}.png"
+        duo_hd.save(duo_hd_path, format="PNG", optimize=True)
+        assert_transparent_corners(duo_hd_path)
+
+        duo_sm = duo_hd.resize((80, 64), Image.Resampling.LANCZOS)
+        duo_sm_path = SPRITES_DIR / f"{seat_id}-sm.png"
+        duo_sm.save(duo_sm_path, format="PNG", optimize=True)
+        assert_transparent_corners(duo_sm_path)
         print(
-            f"OK {sid}: hd={hd_path.stat().st_size / 1024:.1f} KB, "
-            f"sm={sm_path.stat().st_size / 1024:.1f} KB (RGBA verified)"
+            f"Composed duo {seat_id}: hd={duo_hd_path.stat().st_size / 1024:.1f} KB, "
+            f"sm={duo_sm_path.stat().st_size / 1024:.1f} KB"
         )
 
-    build_check_sheet(sm_paths)
+    build_check_sheet()
 
 
 if __name__ == "__main__":

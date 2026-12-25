@@ -2,7 +2,7 @@
 
 <h1>Hi, I'm Mike (Zhuang Chengbo)</h1>
 
-<p align="center"><img src="assets/squad-parade.gif" width="572" height="96" alt="Pixel AI squad: Clawd, Xiao Ke, GPT Dragon, Hachimi, DeepSeek, and Grok-chan" /></p>
+<p align="center"><img src="assets/squad-parade.gif" width="548" height="96" alt="Pixel AI squad: Claude &amp; Clawd, GPT &amp; Xiao Ke, Hachimi, DeepSeek, and Grok-chan" /></p>
 
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/typing-dark.svg" /><img src="assets/typing-light.svg" width="540" height="24" alt="Robotics &amp; Embodied AI @ Tongji Guohao College" /></picture></p>
 
@@ -18,7 +18,7 @@
 <p align="center">
   <a href="https://mikezhuang.cn/github-pet/pet/act/pat"><picture><source media="(prefers-color-scheme: dark)" srcset="https://mikezhuang.cn/github-pet/pet/card.svg?theme=dark" /><img src="https://mikezhuang.cn/github-pet/pet/card.svg?theme=light" width="820" alt="AI Squad Desk live pet card" /></picture></a><br />
   <a href="https://mikezhuang.cn/github-pet/pet/act/token"><picture><source media="(prefers-color-scheme: dark)" srcset="https://mikezhuang.cn/github-pet/pet/btn/token.svg?theme=dark" /><img src="https://mikezhuang.cn/github-pet/pet/btn/token.svg?theme=light" width="194" height="38" alt="Feed Token" /></picture></a>&nbsp;&nbsp;<a href="https://mikezhuang.cn/github-pet/pet/act/pat"><picture><source media="(prefers-color-scheme: dark)" srcset="https://mikezhuang.cn/github-pet/pet/btn/pat.svg?theme=dark" /><img src="https://mikezhuang.cn/github-pet/pet/btn/pat.svg?theme=light" width="194" height="38" alt="Pat Head" /></picture></a>&nbsp;&nbsp;<a href="https://mikezhuang.cn/github-pet/pet/act/fish"><picture><source media="(prefers-color-scheme: dark)" srcset="https://mikezhuang.cn/github-pet/pet/btn/fish.svg?theme=dark" /><img src="https://mikezhuang.cn/github-pet/pet/btn/fish.svg?theme=light" width="194" height="38" alt="Toss Fish" /></picture></a>&nbsp;&nbsp;<a href="https://mikezhuang.cn/github-pet/pet/act/switch"><picture><source media="(prefers-color-scheme: dark)" srcset="https://mikezhuang.cn/github-pet/pet/btn/switch.svg?theme=dark" /><img src="https://mikezhuang.cn/github-pet/pet/btn/switch.svg?theme=light" width="194" height="38" alt="Switch On-Duty" /></picture></a><br />
-  <sub>Pick On-Duty directly: <a href="https://mikezhuang.cn/github-pet/pet/act/select/clawd">Clawd</a> · <a href="https://mikezhuang.cn/github-pet/pet/act/select/tuanzi">Xiao Ke</a> · <a href="https://mikezhuang.cn/github-pet/pet/act/select/gptDragon">GPT Dragon</a> · <a href="https://mikezhuang.cn/github-pet/pet/act/select/hachimi">Hachimi</a> · <a href="https://mikezhuang.cn/github-pet/pet/act/select/deepseek">DeepSeek</a> · <a href="https://mikezhuang.cn/github-pet/pet/act/select/grok">Grok-chan</a></sub>
+  <sub>Pick On-Duty directly: <a href="https://mikezhuang.cn/github-pet/pet/act/select/claude">Claude &amp; Clawd</a> · <a href="https://mikezhuang.cn/github-pet/pet/act/select/gpt">GPT &amp; Xiao Ke</a> · <a href="https://mikezhuang.cn/github-pet/pet/act/select/hachimi">Hachimi</a> · <a href="https://mikezhuang.cn/github-pet/pet/act/select/deepseek">DeepSeek</a> · <a href="https://mikezhuang.cn/github-pet/pet/act/select/grok">Grok-chan</a></sub>
 </p>
 <!-- LIVE_PET_END -->
 

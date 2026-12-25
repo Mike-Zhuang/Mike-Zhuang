@@ -10,6 +10,7 @@
 from __future__ import annotations
 
 import os
+import random
 import sqlite3
 import sys
 import threading
@@ -28,7 +29,7 @@ if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
 
 from pet_card_svg import BUTTON_META, compute_level_progress, render_live_pet_card_svg, render_pet_button_svg
-from sprites_data import SQUAD_ROSTER
+from sprites_data import IDLE_MODES, SQUAD_ROSTER, resolve_buddy_id
 
 DB_PATH = Path(os.getenv("PET_DB_PATH", str(Path(__file__).resolve().parent / "pet_state.db")))
 REDIRECT_URL = os.getenv("PET_REDIRECT_URL", "https://github.com/Mike-Zhuang")
@@ -126,7 +127,8 @@ def _apply_action(action: str, buddy_id: str = "") -> Dict[str, object]:
             active_idx = (active_idx + 1) % len(SQUAD_ROSTER)
             last_action = f"Switched duty to {SQUAD_ROSTER[active_idx]['name']}"
         elif action == "select":
-            matched = [i for i, m in enumerate(SQUAD_ROSTER) if m["id"] == buddy_id]
+            resolved = resolve_buddy_id(buddy_id)
+            matched = [i for i, m in enumerate(SQUAD_ROSTER) if m["id"] == resolved]
             if not matched:
                 raise HTTPException(status_code=404, detail="Unknown buddy id")
             xp += 2
@@ -187,7 +189,15 @@ async def get_state() -> JSONResponse:
 @app.get("/pet/card.svg")
 async def get_pet_card(theme: str = Query("light", pattern="^(light|dark)$")) -> Response:
     state = _read_state()
-    svg = render_live_pet_card_svg(state=state, theme=theme, mode_label="LIVE · NO-STORE")
+    active_idx = int(state["active_buddy_idx"]) % len(SQUAD_ROSTER)
+    quotes = list(SQUAD_ROSTER[active_idx]["quotes"])  # type: ignore[arg-type]
+    svg = render_live_pet_card_svg(
+        state=state,
+        theme=theme,
+        mode_label="LIVE · NO-STORE",
+        quote_override=random.choice(quotes),
+        idle_mode=random.choice(IDLE_MODES),
+    )
     return Response(content=svg, media_type="image/svg+xml; charset=utf-8", headers=NO_STORE_HEADERS)
 
 
