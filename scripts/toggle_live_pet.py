@@ -22,27 +22,8 @@ END_MARKER = "<!-- LIVE_PET_END -->"
 
 STATIC_BLOCK = """<!-- LIVE_PET_START -->
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/live-pet-preview-dark.svg" />
-    <img src="assets/live-pet-preview-light.svg" width="820" alt="AI Squad Desk pet card" />
-  </picture>
-  <br />
-  <a href="live-pet-server/"><picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/pet-btn-token-dark.svg" />
-    <img src="assets/pet-btn-token-light.svg" width="194" height="38" alt="Feed Token" />
-  </picture></a>&nbsp;
-  <a href="live-pet-server/"><picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/pet-btn-pat-dark.svg" />
-    <img src="assets/pet-btn-pat-light.svg" width="194" height="38" alt="Pat Head" />
-  </picture></a>&nbsp;
-  <a href="live-pet-server/"><picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/pet-btn-fish-dark.svg" />
-    <img src="assets/pet-btn-fish-light.svg" width="194" height="38" alt="Toss Fish" />
-  </picture></a>&nbsp;
-  <a href="live-pet-server/"><picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/pet-btn-switch-dark.svg" />
-    <img src="assets/pet-btn-switch-light.svg" width="194" height="38" alt="Swap Buddy" />
-  </picture></a>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="assets/live-pet-preview-dark.svg" /><img src="assets/live-pet-preview-light.svg" width="820" alt="AI Squad Desk pet card" /></picture><br />
+  <a href="live-pet-server/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/pet-btn-token-dark.svg" /><img src="assets/pet-btn-token-light.svg" width="194" height="38" alt="Feed Token" /></picture></a>&nbsp;&nbsp;<a href="live-pet-server/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/pet-btn-pat-dark.svg" /><img src="assets/pet-btn-pat-light.svg" width="194" height="38" alt="Pat Head" /></picture></a>&nbsp;&nbsp;<a href="live-pet-server/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/pet-btn-fish-dark.svg" /><img src="assets/pet-btn-fish-light.svg" width="194" height="38" alt="Toss Fish" /></picture></a>&nbsp;&nbsp;<a href="live-pet-server/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/pet-btn-switch-dark.svg" /><img src="assets/pet-btn-switch-light.svg" width="194" height="38" alt="Switch On-Duty" /></picture></a>
 </p>
 <!-- LIVE_PET_END -->"""
 
@@ -51,29 +32,9 @@ def build_live_block(base_url: str) -> str:
     base = base_url.rstrip("/")
     return f"""<!-- LIVE_PET_START -->
 <p align="center">
-  <a href="{base}/pet/act/pat">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="{base}/pet/card.svg?theme=dark" />
-      <img src="{base}/pet/card.svg?theme=light" width="820" alt="AI Squad Desk live pet card" />
-    </picture>
-  </a>
-  <br />
-  <a href="{base}/pet/act/token"><picture>
-    <source media="(prefers-color-scheme: dark)" srcset="{base}/pet/btn/token.svg?theme=dark" />
-    <img src="{base}/pet/btn/token.svg?theme=light" width="194" height="38" alt="Feed Token" />
-  </picture></a>&nbsp;
-  <a href="{base}/pet/act/pat"><picture>
-    <source media="(prefers-color-scheme: dark)" srcset="{base}/pet/btn/pat.svg?theme=dark" />
-    <img src="{base}/pet/btn/pat.svg?theme=light" width="194" height="38" alt="Pat Head" />
-  </picture></a>&nbsp;
-  <a href="{base}/pet/act/fish"><picture>
-    <source media="(prefers-color-scheme: dark)" srcset="{base}/pet/btn/fish.svg?theme=dark" />
-    <img src="{base}/pet/btn/fish.svg?theme=light" width="194" height="38" alt="Toss Fish" />
-  </picture></a>&nbsp;
-  <a href="{base}/pet/act/switch"><picture>
-    <source media="(prefers-color-scheme: dark)" srcset="{base}/pet/btn/switch.svg?theme=dark" />
-    <img src="{base}/pet/btn/switch.svg?theme=light" width="194" height="38" alt="Swap Buddy" />
-  </picture></a>
+  <a href="{base}/pet/act/pat"><picture><source media="(prefers-color-scheme: dark)" srcset="{base}/pet/card.svg?theme=dark" /><img src="{base}/pet/card.svg?theme=light" width="820" alt="AI Squad Desk live pet card" /></picture></a><br />
+  <a href="{base}/pet/act/token"><picture><source media="(prefers-color-scheme: dark)" srcset="{base}/pet/btn/token.svg?theme=dark" /><img src="{base}/pet/btn/token.svg?theme=light" width="194" height="38" alt="Feed Token" /></picture></a>&nbsp;&nbsp;<a href="{base}/pet/act/pat"><picture><source media="(prefers-color-scheme: dark)" srcset="{base}/pet/btn/pat.svg?theme=dark" /><img src="{base}/pet/btn/pat.svg?theme=light" width="194" height="38" alt="Pat Head" /></picture></a>&nbsp;&nbsp;<a href="{base}/pet/act/fish"><picture><source media="(prefers-color-scheme: dark)" srcset="{base}/pet/btn/fish.svg?theme=dark" /><img src="{base}/pet/btn/fish.svg?theme=light" width="194" height="38" alt="Toss Fish" /></picture></a>&nbsp;&nbsp;<a href="{base}/pet/act/switch"><picture><source media="(prefers-color-scheme: dark)" srcset="{base}/pet/btn/switch.svg?theme=dark" /><img src="{base}/pet/btn/switch.svg?theme=light" width="194" height="38" alt="Switch On-Duty" /></picture></a><br />
+  <sub>Pick On-Duty directly: <a href="{base}/pet/act/select/clawd">Clawd</a> · <a href="{base}/pet/act/select/tuanzi">Xiao Ke</a> · <a href="{base}/pet/act/select/hachimi">Hachimi</a> · <a href="{base}/pet/act/select/deepseek">DeepSeek</a> · <a href="{base}/pet/act/select/grok">Grok Rudi</a></sub>
 </p>
 <!-- LIVE_PET_END -->"""
 

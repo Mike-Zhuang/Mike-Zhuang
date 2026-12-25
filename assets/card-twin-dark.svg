@@ -4,7 +4,7 @@
   <g transform="translate(17 18) scale(2)" shape-rendering="crispEdges">
     <path d="M8 1h1v2h2v1H5V3h2V1z" fill="#6366F1"/><path d="M3 5h10v2H3z" fill="#4E5FBB"/><path d="M4 7h8v7H4z" fill="#93A8E8"/><path d="M6 9h1.5v2H6zM8.5 9H10v2H8.5zM7 12h2v2H7z" fill="#1E293B"/>
   </g>
-  <rect x="12" y="59" width="42" height="2.5" rx="1.25" fill="#4E5FBB" opacity="0.6"/>
+  <rect x="12" y="59" width="42" height="2.5" rx="1.25" fill="#4E5FBB" opacity="0.65"/>
   <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
     <text x="66" y="29" font-size="13" font-weight="650" fill="#E8EEFC">Southwest Bldg No.1</text>
     <text x="66" y="47" font-size="11" fill="#97A6C4">iS3 Digital Twin · MCP &amp; IoT</text>

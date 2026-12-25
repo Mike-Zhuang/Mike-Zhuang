@@ -4,7 +4,7 @@
   <g transform="translate(17 18) scale(2)" shape-rendering="crispEdges">
     <path d="M3 2h2v2h6V2h2v9l-2 2H5l-2-2z" fill="#8EB2FA"/><path d="M4 4h1v2H4zM11 4h1v2h-1z" fill="#F5B8CD"/><path d="M5 7h6v4H5z" fill="#182038"/><path d="M8 7.5v3M6.5 9h3" fill="none" stroke="#E8F1FF" stroke-width="1"/>
   </g>
-  <rect x="12" y="59" width="42" height="2.5" rx="1.25" fill="#7C96E6" opacity="0.6"/>
+  <rect x="12" y="59" width="42" height="2.5" rx="1.25" fill="#7C96E6" opacity="0.65"/>
   <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
     <text x="66" y="29" font-size="13" font-weight="650" fill="#1E293B">Winter Hachimi Theme</text>
     <text x="66" y="47" font-size="11" fill="#5B6B85">Antigravity Native Plugin</text>

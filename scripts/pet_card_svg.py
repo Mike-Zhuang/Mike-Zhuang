@@ -1,7 +1,7 @@
-"""共享的 Plan B 赛博养宠 SVG 卡片与互动按钮渲染器。
+"""共享的 Plan B 赛博养宠 SVG 卡片与互动按钮渲染器（v2 高清精灵版）。
 
 同时服务于：
-1. scripts/generate_assets.py（生成静态降级预览卡片）
+1. scripts/generate_assets.py（生成静态降级预览卡片与按钮）
 2. live-pet-server/app.py（实时读取 SQLite 与上海时间，返回 no-store 动态 SVG）
 """
 
@@ -11,15 +11,13 @@ from datetime import datetime, timedelta, timezone
 from typing import Dict, Optional, Tuple
 from xml.sax.saxutils import escape
 
-from sprites_data import SQUAD_ROSTER, render_animated_sprite_svg, render_sprite_svg_group
+from sprites_data import SQUAD_ROSTER, render_animated_sprite_svg, render_sprite_svg_image
 
 # 上海无夏令时，使用固定 UTC+8 以兼容 Python 3.8（无需 zoneinfo）
 SHANGHAI_TZ = timezone(timedelta(hours=8))
 
-# 每级所需经验（保持温和成长曲线）
 XP_PER_LEVEL = 25
 
-# 主题配色（柔和清透蓝白 + 冬日哈基米深空蓝）
 CARD_THEMES: Dict[str, Dict[str, str]] = {
     "light": {
         "bg": "#F7F9FE",
@@ -30,13 +28,11 @@ CARD_THEMES: Dict[str, Dict[str, str]] = {
         "sub": "#5B6B85",
         "muted": "#7C8BA3",
         "barBg": "#E4ECFA",
-        "barFill": "#6384E6",
         "bubbleBg": "#FFFFFF",
         "bubbleBorder": "#C9D7F0",
         "badgeBg": "#EAF0FC",
         "badgeText": "#3E5BB0",
         "activeBg": "#ECF2FF",
-        "activeRing": "#6E8EE6",
         "dotDay": "#F59E0B",
         "dotNight": "#6366F1",
     },
@@ -49,13 +45,11 @@ CARD_THEMES: Dict[str, Dict[str, str]] = {
         "sub": "#A6B5D1",
         "muted": "#7E8EAF",
         "barBg": "#242F4A",
-        "barFill": "#83ABEB",
         "bubbleBg": "#1F2842",
         "bubbleBorder": "#3B4B75",
         "badgeBg": "#202C4A",
         "badgeText": "#A8C7FA",
         "activeBg": "#223054",
-        "activeRing": "#83ABEB",
         "dotDay": "#FBBF24",
         "dotNight": "#A5B4FC",
     },
@@ -102,7 +96,7 @@ BUTTON_META: Dict[str, Dict[str, str]] = {
         ),
     },
     "switch": {
-        "label": "Swap Buddy",
+        "label": "Switch On-Duty",
         "lightBg": "#F3F0FF",
         "lightBorder": "#DDD6FE",
         "lightText": "#5B21B6",
@@ -137,7 +131,7 @@ def render_live_pet_card_svg(
     now: Optional[datetime] = None,
     mode_label: str = "STATIC PREVIEW",
 ) -> str:
-    """渲染 820×184 px 的 AI 天团赛博工位互动卡片 SVG。"""
+    """渲染 820×188 px 的 AI 天团赛博工位互动卡片 SVG（内联高清透明 PNG 精灵）。"""
     palette = CARD_THEMES["dark" if theme == "dark" else "light"]
     current_time = now.astimezone(SHANGHAI_TZ) if now else datetime.now(SHANGHAI_TZ)
     hour = current_time.hour
@@ -154,7 +148,7 @@ def render_live_pet_card_svg(
     last_action = str(state.get("last_action", "Chilling at Mike's desk"))
 
     level, current_xp, ratio = compute_level_progress(xp)
-    bar_width = 210
+    bar_width = 216
     fill_width = max(8, int(bar_width * ratio))
 
     active_buddy = SQUAD_ROSTER[active_idx]
@@ -164,24 +158,24 @@ def render_live_pet_card_svg(
     action_text = escape(_truncate_text(last_action, 44))
     buddy_accent = active_buddy["accent"]
 
-    # 右侧 6 位像素小伙伴排成一排，当前值班主角底板高亮并轻盈弹跳
+    # 右侧 5 位像素小伙伴舒展排列，当前值班主角底板高亮并轻盈弹跳
     roster_parts = []
-    start_x = 290
-    slot_w = 84
+    start_x = 294
+    slot_w = 100
     for idx, member in enumerate(SQUAD_ROSTER):
         sx = start_x + idx * slot_w
         is_active = idx == active_idx
         if is_active:
             roster_parts.append(
-                f'<rect x="{sx - 4}" y="70" width="76" height="82" rx="12" '
+                f'<rect x="{sx}" y="70" width="88" height="84" rx="12" '
                 f'fill="{palette["activeBg"]}" stroke="{member["accent"]}" stroke-width="1.8"/>'
             )
             roster_parts.append(
                 render_animated_sprite_svg(
                     member["id"],
-                    x=sx + 4,
+                    x=sx + 15,
                     y=74,
-                    scale=3.0,
+                    size=58,
                     duration_sec=1.35,
                     bob_px=3.0,
                 )
@@ -190,39 +184,38 @@ def render_live_pet_card_svg(
             name_weight = "700"
         else:
             roster_parts.append(
-                f'<rect x="{sx - 2}" y="78" width="72" height="72" rx="10" '
+                f'<rect x="{sx + 2}" y="76" width="84" height="76" rx="10" '
                 f'fill="{palette["panel"]}" stroke="{palette["panelBorder"]}" stroke-width="1"/>'
             )
             roster_parts.append(
-                render_sprite_svg_group(
+                render_sprite_svg_image(
                     member["id"],
-                    frame_idx=0,
-                    x=sx + 9,
-                    y=82,
-                    scale=2.5,
-                    extra_attrs='opacity="0.92"',
+                    x=sx + 18,
+                    y=79,
+                    size=52,
+                    opacity=0.96,
                 )
             )
             name_fill = palette["sub"]
             name_weight = "500"
 
         roster_parts.append(
-            f'<text x="{sx + 34}" y="144" text-anchor="middle" font-size="10" '
+            f'<text x="{sx + 44}" y="146" text-anchor="middle" font-size="10.5" '
             f'font-weight="{name_weight}" fill="{name_fill}">{escape(member["name"])}</text>'
         )
 
-    # 左侧值班主角放大展示 + 顶部小徽章
+    # 左侧值班主角放大展示
     spotlight_sprite = render_animated_sprite_svg(
         active_buddy["id"],
-        x=26,
-        y=66,
-        scale=3.8,
+        x=31,
+        y=62,
+        size=72,
         duration_sec=1.6,
         bob_px=2.5,
     )
 
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="820" height="184" viewBox="0 0 820 184" role="img" aria-label="AI Squad Live Desk">
-  <rect x="0.75" y="0.75" width="818.5" height="182.5" rx="16" fill="{palette["bg"]}" stroke="{palette["border"]}" stroke-width="1.5"/>
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="820" height="188" viewBox="0 0 820 188" role="img" aria-label="AI Squad Live Desk">
+  <rect x="0.75" y="0.75" width="818.5" height="186.5" rx="16" fill="{palette["bg"]}" stroke="{palette["border"]}" stroke-width="1.5"/>
 
   <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
     <!-- 顶部状态栏 -->
@@ -236,31 +229,31 @@ def render_live_pet_card_svg(
     <text x="725" y="28" text-anchor="middle" font-size="10" font-weight="700" letter-spacing="0.4" fill="{palette["badgeText"]}">{escape(mode_label)}</text>
 
     <!-- 左侧值班主角展示框 -->
-    <rect x="18" y="44" width="252" height="122" rx="12" fill="{palette["panel"]}" stroke="{palette["panelBorder"]}" stroke-width="1"/>
-    <rect x="26" y="54" width="76" height="86" rx="10" fill="{palette["activeBg"]}" stroke="{buddy_accent}" stroke-width="1.2" opacity="0.9"/>
+    <rect x="18" y="44" width="256" height="126" rx="12" fill="{palette["panel"]}" stroke="{palette["panelBorder"]}" stroke-width="1"/>
+    <rect x="26" y="54" width="82" height="86" rx="10" fill="{palette["activeBg"]}" stroke="{buddy_accent}" stroke-width="1.2" opacity="0.95"/>
     {spotlight_sprite}
 
-    <text x="114" y="69" font-size="10.5" font-weight="700" fill="{buddy_accent}">ON DUTY</text>
-    <text x="114" y="88" font-size="15.5" font-weight="700" fill="{palette["title"]}">{buddy_name}</text>
-    <text x="114" y="104" font-size="11" fill="{palette["sub"]}">{buddy_sub}</text>
+    <text x="120" y="69" font-size="10.5" font-weight="700" fill="{buddy_accent}">ON DUTY</text>
+    <text x="120" y="88" font-size="15" font-weight="700" fill="{palette["title"]}">{buddy_name}</text>
+    <text x="120" y="105" font-size="11" fill="{palette["sub"]}">{buddy_sub}</text>
 
-    <rect x="114" y="114" width="72" height="20" rx="10" fill="{palette["badgeBg"]}"/>
-    <text x="150" y="128" text-anchor="middle" font-size="11" font-weight="700" fill="{palette["badgeText"]}">Lv. {level}</text>
-    <text x="194" y="128" font-size="10.5" fill="{palette["muted"]}">{current_xp}/{XP_PER_LEVEL} XP</text>
+    <rect x="120" y="116" width="70" height="20" rx="10" fill="{palette["badgeBg"]}"/>
+    <text x="155" y="130" text-anchor="middle" font-size="11" font-weight="700" fill="{palette["badgeText"]}">Lv. {level}</text>
+    <text x="198" y="130" font-size="10.5" fill="{palette["muted"]}">{current_xp}/{XP_PER_LEVEL} XP</text>
 
     <!-- 经验进度条 -->
-    <rect x="28" y="150" width="{bar_width}" height="7" rx="3.5" fill="{palette["barBg"]}"/>
-    <rect x="28" y="150" width="{fill_width}" height="7" rx="3.5" fill="{buddy_accent}"/>
+    <rect x="28" y="152" width="{bar_width}" height="7" rx="3.5" fill="{palette["barBg"]}"/>
+    <rect x="28" y="152" width="{fill_width}" height="7" rx="3.5" fill="{buddy_accent}"/>
 
     <!-- 右上对话气泡 -->
-    <rect x="286" y="42" width="514" height="22" rx="8" fill="{palette["bubbleBg"]}" stroke="{palette["bubbleBorder"]}" stroke-width="1"/>
-    <text x="298" y="57" font-size="11" fill="{palette["title"]}">“{buddy_quote}”</text>
+    <rect x="288" y="42" width="512" height="22" rx="8" fill="{palette["bubbleBg"]}" stroke="{palette["bubbleBorder"]}" stroke-width="1"/>
+    <text x="300" y="57" font-size="11" fill="{palette["title"]}">“{buddy_quote}”</text>
 
     <!-- 右侧 6 人小队 -->
     {"".join(roster_parts)}
 
     <!-- 底部统计栏 -->
-    <text x="290" y="170" font-size="10.5" fill="{palette["muted"]}">Tokens: {tokens_fed}  ·  Pats: {head_pats}  ·  Fish: {fish_tossed}  ·  Last: {action_text}</text>
+    <text x="292" y="172" font-size="10.5" fill="{palette["muted"]}">Tokens: {tokens_fed}  ·  Pats: {head_pats}  ·  Fish: {fish_tossed}  ·  Last: {action_text}</text>
   </g>
 </svg>'''
 
@@ -273,11 +266,14 @@ def render_pet_button_svg(action: str, theme: str = "light") -> str:
     border = meta["darkBorder"] if is_dark else meta["lightBorder"]
     text_color = meta["darkText"] if is_dark else meta["lightText"]
     label = escape(meta["label"])
+    # 根据文案长度微调图标与文字位置，确保长按钮文案居中舒服
+    icon_x = 18 if len(meta["label"]) > 11 else 26
+    text_x = 109 if len(meta["label"]) > 11 else 108
 
     return f'''<svg xmlns="http://www.w3.org/2000/svg" width="194" height="38" viewBox="0 0 194 38" role="img" aria-label="{label}">
   <rect x="0.75" y="0.75" width="192.5" height="36.5" rx="11" fill="{bg}" stroke="{border}" stroke-width="1.4"/>
-  <g transform="translate(26 9) scale(1.75)" shape-rendering="crispEdges">
+  <g transform="translate({icon_x} 9) scale(1.75)" shape-rendering="crispEdges">
     {meta["icon"]}
   </g>
-  <text x="108" y="23.5" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="{text_color}">{label}</text>
+  <text x="{text_x}" y="23.5" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="{text_color}">{label}</text>
 </svg>'''

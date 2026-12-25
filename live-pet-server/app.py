@@ -95,7 +95,7 @@ def _read_state() -> Dict[str, object]:
         return dict(row)
 
 
-def _apply_action(action: str) -> Dict[str, object]:
+def _apply_action(action: str, buddy_id: str = "") -> Dict[str, object]:
     """根据互动类型原子更新宠物状态并返回最新记录。"""
     now_iso = datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
     with _db_lock, _get_conn() as conn:
@@ -124,7 +124,14 @@ def _apply_action(action: str) -> Dict[str, object]:
         elif action == "switch":
             xp += 2
             active_idx = (active_idx + 1) % len(SQUAD_ROSTER)
-            last_action = f"Swapped duty to {SQUAD_ROSTER[active_idx]['name']}"
+            last_action = f"Switched duty to {SQUAD_ROSTER[active_idx]['name']}"
+        elif action == "select":
+            matched = [i for i, m in enumerate(SQUAD_ROSTER) if m["id"] == buddy_id]
+            if not matched:
+                raise HTTPException(status_code=404, detail="Unknown buddy id")
+            xp += 2
+            active_idx = matched[0]
+            last_action = f"Switched duty to {SQUAD_ROSTER[active_idx]['name']}"
         else:
             raise HTTPException(status_code=404, detail="Unknown action")
 
@@ -193,6 +200,31 @@ async def get_pet_button(
         raise HTTPException(status_code=404, detail="Unknown button action")
     svg = render_pet_button_svg(action=action, theme=theme)
     return Response(content=svg, media_type="image/svg+xml; charset=utf-8", headers=NO_STORE_HEADERS)
+
+
+@app.get("/pet/act/select/{buddy_id}")
+async def select_buddy(
+    buddy_id: str,
+    request: Request,
+    response_format: str = Query("", alias="format"),
+) -> Response:
+    real_ip = request.headers.get("x-real-ip", "").strip()
+    client_ip = real_ip or (request.client.host if request.client else "unknown")
+    _check_rate_limit(client_ip)
+    state = _apply_action("select", buddy_id=buddy_id)
+    if response_format == "json":
+        level, current_xp, _ = compute_level_progress(int(state["xp"]))
+        active_idx = int(state["active_buddy_idx"]) % len(SQUAD_ROSTER)
+        return JSONResponse(
+            content={
+                **state,
+                "level": level,
+                "levelXp": current_xp,
+                "activeBuddy": SQUAD_ROSTER[active_idx],
+            },
+            headers=NO_STORE_HEADERS,
+        )
+    return RedirectResponse(url=REDIRECT_URL, status_code=302, headers=NO_STORE_HEADERS)
 
 
 @app.get("/pet/act/{action}")
