@@ -2,11 +2,11 @@
   <rect x="0.75" y="0.75" width="818.5" height="188.5" rx="16" fill="#111626" stroke="#28334E" stroke-width="1.5"/>
 
   <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
-    <circle cx="24" cy="24" r="4.5" fill="#FBBF24">
+    <circle cx="24" cy="24" r="4.5" fill="#A5B4FC">
       <animate attributeName="opacity" values="1;0.5;1" dur="3.6s" repeatCount="indefinite"/>
     </circle>
     <text x="36" y="28" font-size="13" font-weight="700" fill="#E8EEFC">AI Squad Desk</text>
-    <text x="142" y="28" font-size="11.5" fill="#7E8EAF">·  Shanghai 18:06 CST (DAY)</text>
+    <text x="142" y="28" font-size="11.5" fill="#7E8EAF">·  Shanghai 19:09 CST (NIGHT)</text>
 
     <rect x="650" y="13" width="150" height="22" rx="11" fill="#202C4A"/>
     <text x="725" y="28" text-anchor="middle" font-size="10" font-weight="700" letter-spacing="0.4" fill="#A8C7FA">AI SQUAD · READY</text>

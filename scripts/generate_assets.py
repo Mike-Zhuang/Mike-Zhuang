@@ -20,6 +20,7 @@ from sprites_data import (
     SQUAD_ROSTER,
     render_idle_sprite_svg,
     render_sprite_image,
+    render_sprite_svg_image,
 )
 
 
@@ -253,13 +254,23 @@ def _generate_profile_cards() -> None:
                 f'<text x="322" y="{ry}" font-size="11.5" fill="{val_col}">{value}</text>'
             )
 
-        # 左侧 Hachimi 改为安静停顿式微动（不再持续上下晃荡）
-        hachimi_badge = render_idle_sprite_svg("hachimi", x=62, y=38, width=106, height=106, mode="sparkle", accent=key_col)
+        # 左侧徽章改为小螃蟹（Clawd）与团子（Xiao Ke）在一起玩，中间偶发一颗淡粉小爱心闪烁
+        clawd_svg = render_idle_sprite_svg("clawd", x=62, y=72, width=56, height=56, mode="rare_hop", accent="#D97757")
+        tuanzi_svg = render_sprite_svg_image("tuanzi", x=114, y=64, width=58, height=58)
+        heart_svg = (
+            '<path d="M115 62c-1.5-2.6-5.5-2.6-6.5 0.5-1 3.1 2.8 5.8 6.5 8.5 '
+            '3.7-2.7 7.5-5.4 6.5-8.5-1-3.1-5-3.1-6.5-0.5z" fill="#F48FB1" opacity="0">'
+            '<animate attributeName="opacity" values="0;0;0.95;0.35;0.9;0;0" '
+            'keyTimes="0;0.62;0.70;0.78;0.84;0.92;1" dur="7.2s" repeatCount="indefinite"/>'
+            '</path>'
+        )
         svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="820" height="214" viewBox="0 0 820 214" role="img" aria-label="Mike profile card">
   <rect x="0.75" y="0.75" width="818.5" height="212.5" rx="16" fill="{bg}" stroke="{border}" stroke-width="1.5"/>
   <rect x="20" y="20" width="190" height="174" rx="14" fill="{card_bg}" stroke="{border}" stroke-width="1"/>
-  <circle cx="115" cy="92" r="56" fill="{badge_bg}" opacity="0.78"/>
-  {hachimi_badge}
+  <circle cx="115" cy="92" r="56" fill="{badge_bg}" opacity="0.82"/>
+  {tuanzi_svg}
+  {clawd_svg}
+  {heart_svg}
   <text x="115" y="168" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="700" fill="{badge_fg}">TONGJI · GUOHAO</text>
   <text x="115" y="182" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" fill="{val_col}">Shanghai, China</text>
 
@@ -355,6 +366,32 @@ def _generate_live_pet_static_assets() -> None:
             _write_svg(f"pet-btn-{action}-{theme}.svg", render_pet_button_svg(action, theme=theme))
 
 
+def _generate_github_account_avatar() -> None:
+    """导出 512×512 的小螃蟹与团子一起玩高清头像 PNG，方便在 GitHub 账号设置中手动上传替换。"""
+    size = 512
+    canvas = Image.new("RGBA", (size, size), (233, 240, 253, 255))
+    draw = ImageDraw.Draw(canvas)
+    # 柔和同心圆背景与地面阴影
+    draw.ellipse([28, 28, size - 28, size - 28], fill=(221, 232, 251, 255))
+    draw.ellipse([78, 352, 260, 386], fill=(176, 194, 224, 120))
+    draw.ellipse([258, 352, 434, 386], fill=(176, 194, 224, 120))
+
+    clawd = render_sprite_image("clawd", target_h=205)
+    tuanzi = render_sprite_image("tuanzi", target_h=228)
+    canvas.alpha_composite(clawd, (54, 174))
+    canvas.alpha_composite(tuanzi, (242, 146))
+
+    # 中间上方可爱小粉心装饰
+    hx, hy = 248, 134
+    draw.ellipse([hx - 20, hy - 14, hx + 4, hy + 10], fill=(244, 143, 177, 255))
+    draw.ellipse([hx - 4, hy - 14, hx + 20, hy + 10], fill=(244, 143, 177, 255))
+    draw.polygon([(hx - 18, hy + 2), (hx + 18, hy + 2), (hx, hy + 26)], fill=(244, 143, 177, 255))
+
+    out = ASSETS_DIR / "avatar-clawd-tuanzi.png"
+    canvas.convert("RGB").save(out, format="PNG", optimize=True)
+    print(f"Generated {out.name} ({out.stat().st_size / 1024:.1f} KB)")
+
+
 def main() -> None:
     ASSETS_DIR.mkdir(parents=True, exist_ok=True)
     _generate_squad_parade_gif()
@@ -363,6 +400,7 @@ def main() -> None:
     _generate_profile_cards()
     _generate_project_cards()
     _generate_live_pet_static_assets()
+    _generate_github_account_avatar()
     print(f"All v4 assets generated successfully in {ASSETS_DIR}")
 
 

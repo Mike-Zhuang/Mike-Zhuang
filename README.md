@@ -10,7 +10,7 @@
 
 </div>
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="https://pet.mikezhuang.cn/assets/profile-card-dark.svg?v=6" /><img src="https://pet.mikezhuang.cn/assets/profile-card-light.svg?v=6" width="820" alt="Mike's terminal profile card" /></picture></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="https://pet.mikezhuang.cn/assets/profile-card-dark.svg?v=7" /><img src="https://pet.mikezhuang.cn/assets/profile-card-light.svg?v=7" width="820" alt="Mike's terminal profile card" /></picture></p>
 
 ## Interactive AI Squad Desk
 
