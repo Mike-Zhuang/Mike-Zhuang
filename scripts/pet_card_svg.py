@@ -7,14 +7,14 @@
 
 from __future__ import annotations
 
-from datetime import datetime
-from typing import Dict
+from datetime import datetime, timedelta, timezone
+from typing import Dict, Optional, Tuple
 from xml.sax.saxutils import escape
-from zoneinfo import ZoneInfo
 
 from sprites_data import SQUAD_ROSTER, render_animated_sprite_svg, render_sprite_svg_group
 
-SHANGHAI_TZ = ZoneInfo("Asia/Shanghai")
+# 上海无夏令时，使用固定 UTC+8 以兼容 Python 3.8（无需 zoneinfo）
+SHANGHAI_TZ = timezone(timedelta(hours=8))
 
 # 每级所需经验（保持温和成长曲线）
 XP_PER_LEVEL = 25
@@ -116,7 +116,7 @@ BUTTON_META: Dict[str, Dict[str, str]] = {
 }
 
 
-def compute_level_progress(xp: int) -> tuple[int, int, float]:
+def compute_level_progress(xp: int) -> Tuple[int, int, float]:
     """根据累计 XP 计算当前等级、当前级进度 XP 与进度条比例。"""
     safe_xp = max(0, int(xp))
     level = (safe_xp // XP_PER_LEVEL) + 1
@@ -134,7 +134,7 @@ def _truncate_text(text: str, max_len: int) -> str:
 def render_live_pet_card_svg(
     state: Dict[str, object],
     theme: str = "light",
-    now: datetime | None = None,
+    now: Optional[datetime] = None,
     mode_label: str = "STATIC PREVIEW",
 ) -> str:
     """渲染 820×184 px 的 AI 天团赛博工位互动卡片 SVG。"""

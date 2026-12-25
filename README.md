@@ -45,26 +45,28 @@
 
 <!-- LIVE_PET_START -->
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/live-pet-preview-dark.svg" />
-    <img src="assets/live-pet-preview-light.svg" width="820" alt="AI Squad Desk pet card" />
-  </picture>
+  <a href="https://mikezhuang.cn/github-pet/pet/act/pat">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://mikezhuang.cn/github-pet/pet/card.svg?theme=dark" />
+      <img src="https://mikezhuang.cn/github-pet/pet/card.svg?theme=light" width="820" alt="AI Squad Desk live pet card" />
+    </picture>
+  </a>
   <br />
-  <a href="live-pet-server/"><picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/pet-btn-token-dark.svg" />
-    <img src="assets/pet-btn-token-light.svg" width="194" height="38" alt="Feed Token" />
+  <a href="https://mikezhuang.cn/github-pet/pet/act/token"><picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://mikezhuang.cn/github-pet/pet/btn/token.svg?theme=dark" />
+    <img src="https://mikezhuang.cn/github-pet/pet/btn/token.svg?theme=light" width="194" height="38" alt="Feed Token" />
   </picture></a>&nbsp;
-  <a href="live-pet-server/"><picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/pet-btn-pat-dark.svg" />
-    <img src="assets/pet-btn-pat-light.svg" width="194" height="38" alt="Pat Head" />
+  <a href="https://mikezhuang.cn/github-pet/pet/act/pat"><picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://mikezhuang.cn/github-pet/pet/btn/pat.svg?theme=dark" />
+    <img src="https://mikezhuang.cn/github-pet/pet/btn/pat.svg?theme=light" width="194" height="38" alt="Pat Head" />
   </picture></a>&nbsp;
-  <a href="live-pet-server/"><picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/pet-btn-fish-dark.svg" />
-    <img src="assets/pet-btn-fish-light.svg" width="194" height="38" alt="Toss Fish" />
+  <a href="https://mikezhuang.cn/github-pet/pet/act/fish"><picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://mikezhuang.cn/github-pet/pet/btn/fish.svg?theme=dark" />
+    <img src="https://mikezhuang.cn/github-pet/pet/btn/fish.svg?theme=light" width="194" height="38" alt="Toss Fish" />
   </picture></a>&nbsp;
-  <a href="live-pet-server/"><picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/pet-btn-switch-dark.svg" />
-    <img src="assets/pet-btn-switch-light.svg" width="194" height="38" alt="Swap Buddy" />
+  <a href="https://mikezhuang.cn/github-pet/pet/act/switch"><picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://mikezhuang.cn/github-pet/pet/btn/switch.svg?theme=dark" />
+    <img src="https://mikezhuang.cn/github-pet/pet/btn/switch.svg?theme=light" width="194" height="38" alt="Swap Buddy" />
   </picture></a>
 </p>
 <!-- LIVE_PET_END -->

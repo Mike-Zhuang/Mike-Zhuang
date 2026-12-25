@@ -14,10 +14,11 @@
 
 from __future__ import annotations
 
-from typing import Dict, List, Optional, Tuple
+from typing import TYPE_CHECKING, Dict, List, Optional, Tuple
 from xml.sax.saxutils import escape
 
-from PIL import Image
+if TYPE_CHECKING:
+    from PIL import Image
 
 SPRITE_SIZE = 20
 
@@ -589,8 +590,11 @@ def hex_to_rgba(color: str, alpha: int = 255) -> Tuple[int, int, int, int]:
     return (int(value[0:2], 16), int(value[2:4], 16), int(value[4:6], 16), alpha)
 
 
-def render_sprite_image(sprite_id: str, frame_idx: int = 0, scale: int = 1) -> Image.Image:
+def render_sprite_image(sprite_id: str, frame_idx: int = 0, scale: int = 1) -> "Image.Image":
     """将指定角色的某一帧渲染为透明背景 RGBA Pillow 图像（最近邻锐利放大）。"""
+    # 延迟导入 Pillow，确保仅使用 SVG 渲染的服务器无需安装图形库依赖
+    from PIL import Image
+
     palette = PALETTES[sprite_id]
     frames = SPRITES[sprite_id]
     grid = frames[frame_idx % len(frames)]

@@ -15,9 +15,9 @@ import sys
 import threading
 import time
 from contextlib import contextmanager
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
-from typing import Dict, Iterator
+from typing import Dict, Iterator, List
 
 from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.responses import JSONResponse, RedirectResponse, Response
@@ -43,7 +43,7 @@ NO_STORE_HEADERS = {
 
 _db_lock = threading.Lock()
 _rate_lock = threading.Lock()
-_action_timestamps: Dict[str, list[float]] = {}
+_action_timestamps: Dict[str, List[float]] = {}
 
 app = FastAPI(title="Mike AI Squad Live Pet Server", version="1.0.0")
 
@@ -71,7 +71,7 @@ def _init_db() -> None:
             (id, xp, tokens_fed, head_pats, fish_tossed, active_buddy_idx, last_action, updated_at)
             VALUES (1, 286, 142, 98, 64, 3, 'Stardust boost from @visitor', ?)
             """,
-            (datetime.utcnow().isoformat(timespec="seconds") + "Z",),
+            (datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z"),),
         )
         conn.commit()
 
@@ -97,7 +97,7 @@ def _read_state() -> Dict[str, object]:
 
 def _apply_action(action: str) -> Dict[str, object]:
     """根据互动类型原子更新宠物状态并返回最新记录。"""
-    now_iso = datetime.utcnow().isoformat(timespec="seconds") + "Z"
+    now_iso = datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
     with _db_lock, _get_conn() as conn:
         row = conn.execute("SELECT * FROM pet_state WHERE id = 1").fetchone()
         if row is None:
@@ -203,7 +203,9 @@ async def interact(
 ) -> Response:
     if action not in BUTTON_META:
         raise HTTPException(status_code=404, detail="Unknown action")
-    client_ip = request.client.host if request.client else "unknown"
+    # 优先读取 Nginx 透传的真实客户端 IP，避免所有访客共享 127.0.0.1 限流桶
+    real_ip = request.headers.get("x-real-ip", "").strip()
+    client_ip = real_ip or (request.client.host if request.client else "unknown")
     _check_rate_limit(client_ip)
     state = _apply_action(action)
     if response_format == "json":
