@@ -71,12 +71,12 @@ SQUAD_ROSTER: List[Dict[str, object]] = [
     {
         "id": "deepseek",
         "name": "DeepSeek",
-        "subtitle": "Big Fat Fish",
+        "subtitle": "Whale Maid",
         "accent": "#3B66F5",
         "quotes": [
             "Deep-sea reasoning complete. Tea is ready!",
-            "Thinking through the math—also waiting for a snack fish.",
-            "Swimming quietly beside your terminal.",
+            "Maid headband straight, whale tail swishing slowly.",
+            "Thinking through the math—also wouldn't mind a snack.",
         ],
     },
     {
